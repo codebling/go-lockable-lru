@@ -383,6 +383,79 @@ func TestUnlockCase3(t *testing.T) {
 	}
 }
 
+// If the key exists and is unlocked, `false, true` is returned
+func TestIsLockedCase1(t *testing.T) {
+	llru := buildPartiallyLocked(t, 3, 3)
+
+	isLocked, ok := llru.IsLocked("3")
+	if isLocked {
+		t.Errorf("expected `false` but got %v", isLocked)
+	}
+	if !ok {
+		t.Errorf("expected `true` but got %v", ok)
+	}
+}
+
+// If the key exists and is locked, `true, true` is returned
+func TestIsLockedCase2(t *testing.T) {
+	llru := buildPartiallyLocked(t, 3, 3)
+
+	isLocked, ok := llru.IsLocked("1")
+	if !isLocked {
+		t.Errorf("expected `true` but got %v", isLocked)
+	}
+	if !ok {
+		t.Errorf("expected `true` but got %v", ok)
+	}
+}
+
+
+// If the key does not exist, returns `<any value>, false` is returned
+func TestIsLockedCase3(t *testing.T) {
+	llru := buildPartiallyLocked(t, 3, 3)
+
+	_, ok := llru.IsLocked("does not exist")
+	if ok {
+		t.Errorf("expected `false` but got %v", ok)
+	}
+}
+
+// If the key exists and is unlocked, `true, true` is returned
+func TestIsUnlockedCase1(t *testing.T) {
+	llru := buildPartiallyLocked(t, 3, 3)
+
+	isUnlocked, ok := llru.IsUnlocked("4")
+	if !isUnlocked {
+		t.Errorf("expected `true` but got %v", isUnlocked)
+	}
+	if !ok {
+		t.Errorf("expected `true` but got %v", ok)
+	}
+}
+
+// If the key exists and is locked, `false, true` is returned
+func TestIsUnlockedCase2(t *testing.T) {
+	llru := buildPartiallyLocked(t, 3, 3)
+
+	isUnlocked, ok := llru.IsUnlocked("1")
+	if isUnlocked {
+		t.Errorf("expected `false` but got %v", isUnlocked)
+	}
+	if !ok {
+		t.Errorf("expected `true` but got %v", ok)
+	}
+}
+
+
+// If the key does not exist, returns `<any value>, false` is returned
+func TestIsUnlockedCase3(t *testing.T) {
+	llru := buildPartiallyLocked(t, 3, 3)
+
+	_, ok := llru.IsUnlocked("does not exist")
+	if ok {
+		t.Errorf("expected `false` but got %v", ok)
+	}
+}
 
 // If the key exists and is locked, the value is returned
 func TestGetCase1(t *testing.T) {

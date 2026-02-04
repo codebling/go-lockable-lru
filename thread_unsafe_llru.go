@@ -203,6 +203,31 @@ func (llru *ThreadunsafeLLRU[K, V]) Unlock(key K) (ok bool) {
 	return true
 }
 
+// Returns the lock state of a key
+// If the key exists and is unlocked, `false, true` is returned
+// If the key exists and is locked, `true, true` is returned
+// If the key does not exist, returns `<any value>, false` is returned
+func (llru *ThreadunsafeLLRU[K, V]) IsLocked(key K) (isLocked bool, ok bool) {
+	existsUnlocked := llru.unlocked.Contains(key)
+	if existsUnlocked {
+		return false, true
+	}
+
+	_, existsLocked := llru.locked.Get(key)
+
+	return existsLocked, existsLocked
+}
+
+// Returns the lock state of a key
+// If the key exists and is unlocked, `true, true` is returned
+// If the key exists and is locked, `false, true` is returned
+// If the key does not exist, returns `<any value>, false` is returned
+func (llru *ThreadunsafeLLRU[K, V]) IsUnlocked(key K) (isUnlocked bool, ok bool) {
+	isLocked, ok := llru.IsLocked(key)
+
+	return !isLocked, ok
+}
+
 // If the key exists and is locked, the value is returned
 // If the key exists and is unlocked, it becomes the most recently used item, and the value is returned
 // If the key does not exist, `nil` is returned

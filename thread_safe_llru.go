@@ -70,6 +70,18 @@ func (llru *LLRU[K, V]) Unlock(key K) (ok bool) {
 	return llru.tullru.Unlock(key)
 }
 
+func (llru *LLRU[K, V]) IsLocked(key K) (isLocked bool, ok bool) {
+	llru.lock.Lock()
+	defer llru.lock.Unlock()
+	return llru.tullru.IsLocked(key)
+}
+
+func (llru *LLRU[K, V]) IsUnlocked(key K) (isUnlocked bool, ok bool) {
+	llru.lock.Lock()
+	defer llru.lock.Unlock()
+	return llru.tullru.IsUnlocked(key)
+}
+
 func (llru *LLRU[K, V]) Get(key K) (value *V) {
 	llru.lock.Lock()
 	defer llru.lock.Unlock()
